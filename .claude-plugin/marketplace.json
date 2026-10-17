@@ -1,0 +1,8 @@
+{
+  "name": "overclaim-guard",
+  "owner": { "name": "naoanao" },
+  "metadata": {
+    "description": "Stops Claude from publishing claims nobody measured."
+  },
+  "plugins": [{ "name": "overclaim-guard", "source": "./" }]
+}
