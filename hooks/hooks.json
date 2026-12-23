@@ -1,4 +1,0 @@
-{
-  "description": "overclaim-guard hooks module",
-  "modules": ["./register.ts"]
-}

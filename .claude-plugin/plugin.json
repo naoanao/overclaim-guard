@@ -1,30 +1,10 @@
 {
   "name": "overclaim-guard",
-  "version": "0.1.0",
-  "description": "Stops Claude from publishing claims nobody measured. Before a post, page or README is written or typed into a browser, it blocks words like 100%, guaranteed, zero risk and never fails (and Japanese 完全・ゼロ・確実・絶対), and asks for the measured fact instead.",
+  "version": "0.2.0",
+  "description": "Checks a post, store page, README or video caption for claims nobody measured (100%, guaranteed, zero risk, never fails, and Japanese 完全・ゼロ・確実・絶対) and rewrites them with the measured fact, or says what is not known.",
   "author": { "name": "naoanao" },
   "license": "MIT",
   "homepage": "https://github.com/naoanao/overclaim-guard",
   "repository": "https://github.com/naoanao/overclaim-guard",
-  "keywords": ["content", "marketing", "honesty", "writing", "claude-code-mod"],
-  "userConfig": {
-    "words": {
-      "type": "string",
-      "title": "Words to stop",
-      "description": "Comma separated. Empty: 100%, guaranteed, guarantee, zero risk, never fails, always works, perfect, flawless, bulletproof, 完全, ゼロ, 確実, 絶対, 必ず, 爆速.",
-      "default": ""
-    },
-    "paths": {
-      "type": "string",
-      "title": "Where published writing lives",
-      "description": "Comma separated path fragments; * matches within one folder. Empty: /content/, /posts/, /blog/, /drafts/, /newsletter/, /announcements/, /press/, /public/*.html, /site/*.md, README.md, CHANGELOG.md.",
-      "default": ""
-    },
-    "watchBrowser": {
-      "type": "boolean",
-      "title": "Check text typed in the browser",
-      "description": "Also check posts typed or pasted through browser tools (Claude in Chrome, the built-in browser).",
-      "default": true
-    }
-  }
+  "keywords": ["content", "marketing", "honesty", "writing", "copywriting"]
 }

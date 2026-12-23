@@ -1,6 +1,6 @@
 # overclaim-guard
 
-**A Claude Code mod that stops Claude from publishing claims nobody measured.**
+**Finds the claims in your writing that nobody measured, and rewrites them with what is known.**
 
 I use Claude to write posts, store pages and video captions for my products. AI writing drifts toward big promises. In one day of review I found these in drafts that were about to go out:
 
@@ -8,66 +8,44 @@ I use Claude to write posts, store pages and video captions for my products. AI 
 - "Sync drift is gone" on a video that had no audio track at all.
 - "Perfect reading accuracy" from a single run on 20 synthetic invoices.
 
-Each one would have been read by customers as a promise. This mod stops the write before it happens and asks Claude for the measured fact instead.
+Customers would have read each one as a promise.
 
 ## What it does
 
-- **Checks published writing before it is written.** When Claude writes or edits a file in a place where published writing lives (`/content/`, `/posts/`, `/blog/`, `/drafts/`, `README.md` and more, all configurable), it looks for overclaiming words.
-- **Checks posts typed into a browser.** When Claude types or pastes text through a browser tool (Claude in Chrome, the built-in browser), the same check runs, so a post to X, YouTube or a blog editor is covered too.
-- **Stops and explains.** Claude receives the words it used, with the text around them, and an instruction to rewrite with what was measured or to say what is not known.
-- **Lets an intended word through, once.** If the word is meant (a measured "100% of 40 runs"), ask the person and run `/overclaim-allow`. The next stopped write passes, and only that one.
+The plugin adds one skill, `check-claims`. Claude can pick it up by itself when you write something for publication, and you can ask for it:
 
-Default words: `100%`, `guaranteed`, `guarantee`, `zero risk`, `never fails`, `always works`, `perfect`, `flawless`, `bulletproof`, and Japanese `完全`, `ゼロ`, `確実`, `絶対`, `必ず`, `爆速`. Matching ignores case.
+- "Check this post for overclaims before I publish it."
+- "Can we back up everything on this page?"
+- In Claude Code: `/overclaim-guard:check-claims`
 
-## Install
+Claude then does four things:
 
-```
-/plugin marketplace add naoanao/overclaim-guard
-/plugin install overclaim-guard@overclaim-guard
-```
+1. **Finds the claims**: absolute words (100%, guaranteed, zero risk, never fails, 完全, ゼロ, 確実, 絶対), the same promise in other words, numbers, rankings, and "tested" or "verified".
+2. **Looks for the evidence** in the conversation and the files you gave it.
+3. **Rewrites** what is not supported, with the measured fact or with what is not known. Supported claims stay.
+4. **Reports** each change next to the original words.
 
-| Setting | Default | What it means |
+| Draft | What is known | Rewrite |
 |---|---|---|
-| Words to stop | the list above | Comma separated. Replaces the list. |
-| Where published writing lives | `/content/`, `/posts/`, `/blog/`, `/drafts/`, `/newsletter/`, `/announcements/`, `/press/`, `/public/*.html`, `/site/*.md`, `README.md`, `CHANGELOG.md` | Comma separated path fragments. `*` matches within one folder. |
-| Check text typed in the browser | on | Also check posts typed or pasted through browser tools. |
+| Perfect reading accuracy. | One run on 20 synthetic invoices. | Tried once, on 20 sample invoices. Not yet tried on real ones. |
 
 ## What it reads, runs, and sends
 
-- **Sends nothing over the network.** It does not upload, log, or collect anything.
-- **Runs nothing.** No commands, no files read or written.
-- **Reads:** the text of the write, edit, or browser input that Claude is about to make.
-- **Keeps:** one value in Claude Code's plugin store, the one-time allowance from `/overclaim-allow`.
-- **Hooks:**
-  - `tool.call` on `Write`, `Edit`, and browser tools that type, paste or fill
-  - `session.start` and `command.run`, for `/overclaim-allow`
+- The plugin is instructions in Markdown. It contains no scripts, hooks, or servers.
+- It sends nothing anywhere itself, and it stores nothing.
+- Claude reads the text you ask it to check, and the files you point it to as evidence.
 
 ## Limits
 
-- It is a word check, not a fact check. It cannot tell whether a number is true. It catches the words that most often hide an unmeasured number.
-- A file outside the configured places is not checked. Code comments and tests are left alone on purpose.
-- If the plugin store cannot be read, the write is stopped rather than let through.
+- It is advice that Claude follows, not a lock. It does not stop a file from being saved or a post from being sent.
+- It compares wording with the evidence at hand. It cannot tell whether a number is true.
+- It is not legal advice on advertising rules.
 
-## Tests
-
-```
-claude plugin test .
-```
-
-There are 9 tests: the rules on their own, plus the whole mod running in Claude Code's test engine. Each of three guards was broken once on purpose to confirm its test fails for the right reason:
-
-- case-insensitive matching
-- checking published places only
-- the one-time allowance
+A separate version for Claude Code blocks such words automatically before a file is written. It is a mod with code in it, and lives on the [main branch](https://github.com/naoanao/overclaim-guard/tree/main).
 
 ## About
 
-Made by nao, an AI consultant who builds. I design and run AI automation for small businesses, from first conversation to production. Portfolio: https://growl-ai.com/portfolio/en
-
-Also by me:
-
-- [agent-cross-check](https://github.com/naoanao/agent-cross-check): when another coding agent commits to your repo, Claude audits it by diff and tests.
-- [shared-repo-guard](https://github.com/naoanao/shared-repo-guard): guardrails for repos shared by several AI agents.
+Made by nao, who designs and runs AI automation for small businesses. Portfolio: https://growl-ai.com/portfolio/en
 
 MIT License.
 
@@ -75,11 +53,8 @@ MIT License.
 
 ## 日本語
 
-**測っていない言い過ぎを、Claude が外に出す前に止める部品です。**
+**測っていない言い過ぎを見つけて、分かっている事実に書き直す部品です。**
 
-- **公開する文を、書く前に見ます。** 投稿・ページ・README など、公開する文の置き場に書くときに、言い過ぎの語を探します。
-- **ブラウザで打つ投稿も見ます。** X・YouTube・ブログの画面に打つ文や、貼る文も同じように見ます。
-- **止めて、理由を返します。** 測った事実に書き直すか、分からないことは分からないと書くよう、Claude に返します。
-- **わざと使う語は1回だけ通せます。** 人に確かめてから `/overclaim-allow` を使います。
+投稿・商品ページ・README・動画の字幕などを出す前に、「この文に言い過ぎがないか見て」と頼んでください。`100%`・`完全`・`ゼロ`・`確実`・`絶対` のような語、同じ約束の言い換え、数字、「検証済み」などを探し、根拠と照らします。根拠が足りない文は、測った範囲の事実か「まだ分からない」に書き直し、直した所を一覧で返します。
 
-止める語（最初の設定）：`完全`・`ゼロ`・`確実`・`絶対`・`必ず`・`爆速` と、英語の `100%`・`guaranteed` など。外には何も送りません。
+中身は手順を書いた文章だけです。プログラムは入っておらず、外に何も送りません。保存や投稿を自動で止める働きはありません。
